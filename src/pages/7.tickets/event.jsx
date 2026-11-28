@@ -35,8 +35,6 @@ export default function EventPage() {
   usePageMeta({
     title: event?.title ?? "Event",
     description: event?.summary,
-    image: event?.image ?? undefined,
-    imageAlt: event?.imageAlt,
     jsonLd: event && {
       "@context": "https://schema.org",
       "@type": "Event",
