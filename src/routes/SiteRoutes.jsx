@@ -1,18 +1,29 @@
 /* Site Routes */
+import { Suspense } from "react";
 import { Route } from "react-router-dom";
 
 import NotFound from "@/pages/not-found";
 import SiteLayout from "./SiteLayout";
 import {
   AboutPage, BlogPostPage, BlogsPage, CampaignPage, ContactPage, EventPage, HomePage, LegalPage, NomineePage,
-  PartnersPage, PressPage, PressReleasePage, TicketsPage, VotePage,
+  PartnersPage, PaymentReturnPage, PressPage, PressReleasePage, TicketsPage, VotePage,
 } from "./pages";
 
 /** Legal pages share one layout; the slug picks the document. */
 const LEGAL = ["privacy", "terms", "voting-rules", "ticket-terms", "cookies"];
 
+/** PesaPal's return page sits outside the site shell: it loads inside the pay window's frame. */
+const paymentReturn = (section) => (
+  <Suspense fallback={null}>
+    <PaymentReturnPage section={section} />
+  </Suspense>
+);
+
 export default function siteRoutes() {
   return (
+    <>
+    <Route path="payment/return/vote/:slug" element={paymentReturn("vote")} />
+    <Route path="payment/return/tickets/:slug" element={paymentReturn("tickets")} />
     <Route element={<SiteLayout />}>
       <Route index element={<HomePage />} />
       <Route path="about" element={<AboutPage />} />
@@ -32,5 +43,6 @@ export default function siteRoutes() {
       ))}
       <Route path="*" element={<NotFound />} />
     </Route>
+    </>
   );
 }

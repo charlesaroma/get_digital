@@ -15,3 +15,4 @@ export const TicketsPage = lazy(() => import("@/pages/7.tickets/tickets"));
 export const EventPage = lazy(() => import("@/pages/7.tickets/event"));
 export const ContactPage = lazy(() => import("@/pages/8.contact/contact"));
 export const LegalPage = lazy(() => import("@/pages/9.legal/legal"));
+export const PaymentReturnPage = lazy(() => import("@/pages/10.payment/payment-return"));
