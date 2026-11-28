@@ -50,16 +50,39 @@ export interface Nominee {
 }
 export interface Vote { id: string; pollId: string; categoryId: string; nomineeId: string; voterKey: string; channel: "phone" | "email"; kind: "free" | "boost" | "vip"; createdAt: string }
 
-export interface VoteCodeInput { pollId: string; contact: string }
-export interface VoteCodeResult { sentTo: string; channel: "phone" | "email"; expiresInSeconds: number; demoCode?: string }
-export interface CastVoteInput { pollId: string; categoryId: string; nomineeId: string; contact: string; code: string }
-export interface CastVoteResult { voteId: string; nomineeId: string; votes: number; nextFreeVoteAt: string | null }
-/** A paid vote order. The browser never decides if it is paid: the payment provider tells the server. */
-export interface PaidVoteInput { pollId: string; nomineeId: string; kind: "boost" | "vip"; votes?: number; packageId?: string; name: string; email: string; method: PaymentMethod; phone?: string }
-export interface PaidVoteResult { reference: string; nomineeId: string; kind: "boost" | "vip"; amount: number; added: number; votes: number; dailyVotes?: number; ticketCode?: string }
+/* Voters (members) sign in with Google or Apple for the free daily vote. */
+export interface Member { id: string; name: string; email: string; provider: "google" | "apple"; picture?: string }
+export interface MemberSession { member: Member; accessToken: string }
+
+/** The free vote: one per voter, per device, per category, per period. The server holds the rules. */
+export interface FreeVoteInput { pollId: string; categoryId: string; nomineeId: string }
+export interface FreeVoteResult { nomineeId: string; added: number; votes: number; nextFreeVoteAt: string | null }
+/** A VIP voter's pass: whose daily votes, how far along, and the event ticket that came with it. */
+export interface VipPass {
+  packageId: string; packageName: string; nomineeId: string | null; nomineeName: string | null;
+  dailyVotes: number; votesGiven: number; day: number; nextCreditAt: string | null; running: boolean; ticketCode: string | null;
+}
+/** The signed-in voter's standing in one poll. `freeVotes[categoryId]` is when the next free vote opens (null: open now). */
+export interface MyVoteStatus { freeVotes: Record<string, string | null>; vip: VipPass | null }
+
+/* Payments (PesaPal). The browser never decides if something is paid: PesaPal tells the server. */
+export type PaymentOrderInput =
+  | { kind: "votes"; pollId: string; nomineeId: string; votes: number }
+  | { kind: "vip"; pollId: string; nomineeId: string; packageId: string }
+  | { kind: "ticket"; eventId: string; items: { ticketTypeId: string; quantity: number }[]; buyer: { name: string; email: string; phone: string }; consent: boolean };
+/** `redirectUrl` is PesaPal's checkout page, shown inside the site. */
+export interface CheckoutResult { reference: string; redirectUrl: string }
+export interface PaymentOrder {
+  reference: string; status: "pending" | "completed" | "failed" | "reversed"; kind: PaymentOrderInput["kind"];
+  amountUGX: number; chargesUGX: number;
+  pollId?: string; nomineeId?: string; votes?: number; packageId?: string; ticketCode?: string;
+  eventId?: string; tickets?: IssuedTicket[]; buyerName?: string; email?: string;
+  paidAt?: string; failReason?: string;
+}
+export interface ChargeRates { pesapalPercent: number; maintenancePercent: number }
 
 /* Events and tickets */
-export type PaymentMethod = "mtn" | "airtel" | "card" | "free";
+export type PaymentMethod = "pesapal" | "mtn" | "airtel" | "card" | "free";
 export interface AgendaItem { time: string; title: string }
 export interface Speaker { name: string; role: string }
 export interface EventItem {
@@ -79,9 +102,10 @@ export interface TicketOrder {
   name: string; email: string; phone: string; total: number; currency: string; paymentMethod: PaymentMethod;
   status: "pending" | "paid" | "confirmed" | "refunded" | "cancelled"; createdAt: string; tickets: IssuedTicket[];
 }
+/** A free order (every ticket costs nothing). Paid orders go through PaymentOrderInput. */
 export interface TicketOrderInput {
   eventId: string; items: { ticketTypeId: string; quantity: number }[];
-  name: string; email: string; phone: string; paymentMethod: PaymentMethod; consent: boolean;
+  name: string; email: string; phone: string; consent: boolean;
 }
 
 /* Forms the public site sends */

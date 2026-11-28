@@ -30,4 +30,5 @@ export const useLegalLinks = () => listLegalDocs();
 
 export * from "./voting";
 export * from "./tickets";
+export * from "./payments";
 export * from "./forms";
