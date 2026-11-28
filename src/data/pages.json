@@ -159,6 +159,26 @@
       "eyebrow": "Contact",
       "title": "Send your message",
       "text": "Questions about a guide, the AI course or working with us? Write to us and we will reply by email."
+    },
+    "voting": {
+      "eyebrow": "Vote",
+      "title": "Back the people making tech work",
+      "text": "The GetDigital Awards celebrate the teachers, young innovators and small businesses helping Ugandans use technology. Voting is free, counted once and shown live.",
+      "cta": "Vote now",
+      "all": "All campaigns"
+    },
+    "events": {
+      "eyebrow": "Events",
+      "title": "Learn with us in person",
+      "text": "Hands-on mornings, launch days and the Gala Night. Free seats go fast, so book early.",
+      "cta": "All events",
+      "empty": "New events are announced here first. Check back soon."
+    },
+    "news": {
+      "eyebrow": "Newsroom",
+      "title": "In the news",
+      "text": "Partnerships, programmes and what we're building next.",
+      "cta": "All press releases"
     }
   },
   "about": {
@@ -205,8 +225,8 @@
     "empty": "No guides in this category yet."
   },
   "contact": {
-    "title": "Send your message",
-    "text": "Questions about a guide, the AI course or working with us? Write to us and we will reply by email."
+    "title": "Talk to GetDigital",
+    "text": "Ask about a guide, the free AI course, the awards or working with us. We reply by email, usually within two working days."
   },
   "vote": {
     "title": "Vote",
