@@ -12,6 +12,7 @@ export const useTicketTypes = () => useQuery(ticketTypesQuery());
 export const useEvent = (slug: string | undefined) =>
   useQuery({ ...eventsQuery(), select: (events: EventItem[]) => events.find((e) => e.slug === slug) ?? null });
 
+/** Free tickets only; paid ones go through useCreateOrder (PesaPal). */
 export function useCreateTicketOrder() {
   const qc = useQueryClient();
   return useMutation({ mutationFn: createTicketOrder, onSuccess: () => qc.invalidateQueries({ queryKey: ticketTypesQuery().queryKey }) });

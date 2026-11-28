@@ -38,8 +38,13 @@ export default function EventCard({ event, types = [] }) {
           <MapPin aria-hidden="true" size={15} strokeWidth={1.75} />
           {event.venue}, {event.city}
         </p>
-        <p className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-4 text-small">
-          <span className="font-semibold text-foreground">{ended ? "Event ended" : from === null ? "" : from === 0 ? "Free" : `From ${formatMoney(from)}`}</span>
+        {/* Tear line with notches: the card reads as a ticket. */}
+        <div aria-hidden="true" className="relative -mx-5 mt-auto border-t-2 border-dashed border-border sm:-mx-6">
+          <span className="absolute -top-3 -left-3 size-6 rounded-full bg-background ring-1 ring-inset ring-border" />
+          <span className="absolute -top-3 -right-3 size-6 rounded-full bg-background ring-1 ring-inset ring-border" />
+        </div>
+        <p className="flex items-center justify-between gap-3 text-small">
+          <span className="font-mono font-semibold tabular-nums text-foreground">{ended ? "Event ended" : from === null ? "" : from === 0 ? "Free" : `From ${formatMoney(from)}`}</span>
           <span className="flex items-center gap-1 font-semibold">
             {ended ? "See what happened" : "Get tickets"}
             <ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} className="transition-transform duration-200 group-hover:translate-x-0.5" />

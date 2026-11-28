@@ -1,5 +1,5 @@
-/* ordersApi: book tickets. The server checks seats, takes payment through the provider and
-   emails the tickets. Dummy mode issues ticket codes straight away. */
+/* ordersApi: book free tickets (paid ones are a PesaPal order, payments/ordersApi). The server
+   checks seats and emails the tickets. Dummy mode issues ticket codes straight away. */
 import seedOrders from "@/data/ticket-orders.json";
 import { ApiError, http, mockApi, useMockApi } from "../api";
 import type { TicketOrder, TicketOrderInput } from "../types";
@@ -19,6 +19,7 @@ export const createTicketOrder = (input: TicketOrderInput) =>
           if (t.capacity - t.sold < line.quantity) throw new ApiError(409, "sold_out", `Only ${t.capacity - t.sold} ${t.name} tickets are left.`);
           total += t.price * line.quantity;
         }
+        if (total > 0) throw new ApiError(422, "not_free", "These tickets need payment.");
         const reference = ref();
         const tickets = lines.flatMap((line) => {
           const t = dummyTicketTypes.find((x) => x.id === line.ticketTypeId)!;
@@ -27,7 +28,7 @@ export const createTicketOrder = (input: TicketOrderInput) =>
         }).map((t, i) => ({ ...t, code: `${reference}-${i + 1}` }));
         return {
           id: `ord_${Date.now()}`, reference, eventId: input.eventId, items: lines, name: input.name, email: input.email, phone: input.phone,
-          total, currency: "UGX", paymentMethod: total === 0 ? "free" : input.paymentMethod, status: total === 0 ? "confirmed" : "paid",
+          total, currency: "UGX", paymentMethod: "free", status: "confirmed",
           createdAt: new Date().toISOString(), tickets,
         };
       }, 1600)

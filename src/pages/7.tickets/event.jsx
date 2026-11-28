@@ -1,7 +1,7 @@
 /* One event at /tickets/:event: what it is, when and where, agenda, speakers, and the ticket panel. */
 import { ArrowLeft, CalendarDays, CalendarPlus, Clock, MapPin, Ticket, Users, Vote } from "lucide-react";
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import { Reveal } from "@/components/motion/Reveal";
 import ArticleBody from "@/components/site/ArticleBody";
@@ -24,7 +24,10 @@ export default function EventPage() {
   const { data: event, isPending } = useEvent(slug);
   const { data: allTypes = [] } = useTicketTypes();
   const [quantities, setQuantities] = useState({});
-  const [checkout, setCheckout] = useState(false);
+  const [params, setParams] = useSearchParams();
+  // Back from PesaPal in a full tab: the checkout reopens to confirm that order.
+  const returned = params.get("OrderMerchantReference");
+  const [checkout, setCheckout] = useState(Boolean(returned));
   const now = useNow();
   const types = allTypes.filter((t) => t.eventId === event?.id && (t.active || event?.status === "ended")).sort((a, b) => a.position - b.position);
   const ended = event && (event.status === "ended" || Date.parse(event.endsAt) <= now);
@@ -217,7 +220,17 @@ export default function EventPage() {
         onClose={() => {
           setCheckout(false);
           setQuantities({});
+          if (returned)
+            setParams(
+              (p) => {
+                p.delete("OrderMerchantReference");
+                p.delete("OrderTrackingId");
+                return p;
+              },
+              { replace: true },
+            );
         }}
+        returnedReference={returned}
         event={event}
         types={types}
         quantities={quantities}
