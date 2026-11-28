@@ -1,5 +1,5 @@
 /* Home page: one file per real section in sections/. Each section is a way into a page, never a
-   copy of one: the full mission cards, partner list and contact form live on their own pages. */
+   copy of one: the full mission cards and contact form live on their own pages. */
 import usePageMeta from "@/seo/usePageMeta";
 import { usePageCopy } from "@/store/tanstackStore/queries/site";
 import AiCohort from "./sections/AiCohort";
@@ -17,9 +17,9 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <Partners />
       <WhatWeDo />
       <AiCohort />
+      <Partners />
       <FeaturedGuides />
       <LiveVoting />
       <UpcomingEvents />

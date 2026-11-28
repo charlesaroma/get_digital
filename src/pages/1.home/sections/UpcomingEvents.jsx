@@ -26,7 +26,7 @@ export default function UpcomingEvents() {
         <Reveal>
           <SectionHeading
             id="events-title"
-            number="05"
+            number="06"
             eyebrow={copy.eyebrow}
             title={copy.title}
             text={copy.text}

@@ -20,7 +20,7 @@ export default function InTheNews() {
         <Reveal>
           <SectionHeading
             id="news-title"
-            number="06"
+            number="07"
             eyebrow={news.eyebrow}
             title={news.title}
             text={news.text}

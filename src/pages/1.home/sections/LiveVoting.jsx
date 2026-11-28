@@ -38,7 +38,7 @@ export default function LiveVoting() {
         <Reveal>
           <SectionHeading
             id="voting-title"
-            number="04"
+            number="05"
             eyebrow={voting.eyebrow}
             title={poll.title}
             text={voting.text}
