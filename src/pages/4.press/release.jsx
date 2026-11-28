@@ -22,7 +22,6 @@ export default function PressReleasePage() {
   usePageMeta({
     title: item?.title ?? "Press release",
     description: item?.summary,
-    image: item?.image ?? undefined,
     type: item ? "article" : "website",
     publishedTime: item?.publishedAt,
     jsonLd: item && {
