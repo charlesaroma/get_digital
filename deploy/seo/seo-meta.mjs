@@ -15,7 +15,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-const SITE = "https://gd256.org";
+const SITE = (process.env.SITE_URL || "https://gd256.org").replace(/\/$/, "");
 const BRAND = "GetDigital256";
 const DEFAULT = {
   title: `${BRAND} | Technology Made Simple`,
