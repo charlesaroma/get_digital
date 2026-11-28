@@ -32,8 +32,6 @@ export default function BlogPostPage() {
   usePageMeta({
     title: post?.title ?? "Guide",
     description: post?.excerpt,
-    image: post ? coverOf(post) : undefined,
-    imageAlt: post?.imageAlt,
     type: post ? "article" : "website",
     publishedTime: post?.publishedAt,
     modifiedTime: post?.updatedAt,
