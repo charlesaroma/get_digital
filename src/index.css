@@ -506,6 +506,147 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23525467' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   }
 
+  /* Wider dialog (payment pages, ticket passes), and one without its own padding. */
+  @media (min-width: 40rem) {
+    .gd-dialog--lg {
+      width: min(100% - 2rem, 46rem);
+    }
+  }
+  .gd-dialog--bare {
+    overflow: hidden;
+  }
+  /* Leaving: fade down, where the browser supports animating out of the top layer. */
+  .gd-dialog {
+    transition:
+      opacity 0.2s ease,
+      translate 0.2s ease,
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
+  }
+  .gd-dialog:not([open]) {
+    opacity: 0;
+    translate: 0 12px;
+  }
+
+  /* Page transition: a yellow scan line sweeps the top of the screen on each new page. */
+  .gd-scanline {
+    overflow: hidden;
+  }
+  .gd-scanline__beam {
+    position: absolute;
+    inset: 0;
+    transform-origin: left;
+    background: linear-gradient(90deg, transparent, var(--color-gd-yellow-500) 70%, var(--color-gd-yellow-300));
+    box-shadow: 0 0 12px 1px rgb(250 179 13 / 0.55);
+    animation: gd-scan 0.7s var(--ease-brand) both;
+  }
+  @keyframes gd-scan {
+    0% { transform: scaleX(0); opacity: 1; }
+    65% { transform: scaleX(1); opacity: 1; }
+    100% { transform: scaleX(1); opacity: 0; }
+  }
+  /* Indeterminate progress: a short beam travelling across, for loading and waiting for payment. */
+  .gd-scanbar {
+    position: relative;
+    overflow: hidden;
+    background: rgb(250 179 13 / 0.15);
+  }
+  .gd-scanbar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 35%;
+    background: linear-gradient(90deg, transparent, var(--color-gd-yellow-500), transparent);
+    animation: gd-scan-run 1.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+  @keyframes gd-scan-run {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(300%); }
+  }
+
+  /* Circuit grid: a faint dot-and-line grid for dark panels (vote header, VIP, ticket passes). */
+  .gd-grid-bg {
+    background-image:
+      radial-gradient(circle at 1px 1px, rgb(250 179 13 / 0.22) 1px, transparent 0),
+      linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  /* A slow light sweep across the VIP buttons. */
+  .gd-sheen {
+    background: linear-gradient(110deg, transparent 35%, rgb(250 179 13 / 0.22) 50%, transparent 65%);
+    background-size: 250% 100%;
+    animation: gd-sheen 3.2s ease-in-out infinite;
+  }
+  @keyframes gd-sheen {
+    from { background-position: 120% 0; }
+    to { background-position: -120% 0; }
+  }
+
+  /* Pretend PesaPal readout: lines type in, the last one has a blinking caret. */
+  .gd-type-in {
+    animation: gd-item-in 0.3s var(--ease-brand) both;
+  }
+  .gd-caret {
+    display: inline-block;
+    width: 0.55em;
+    height: 1em;
+    margin-left: 0.15em;
+    vertical-align: -0.15em;
+    background: var(--color-gd-yellow-400);
+    animation: gd-blink 1s steps(2, start) infinite;
+  }
+  @keyframes gd-blink {
+    to { visibility: hidden; }
+  }
+
+  /* Ticket passes rise in one after another; success badges pop. */
+  .gd-rise-in {
+    animation: gd-pop-in 0.5s var(--ease-brand) both;
+    animation-delay: calc(var(--i, 0) * 80ms);
+  }
+  .gd-pop {
+    animation: gd-pop-badge 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  @keyframes gd-pop-badge {
+    from { opacity: 0; transform: scale(0.6); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gd-scanline,
+    .gd-sheen {
+      display: none;
+    }
+    .gd-scanbar::after,
+    .gd-caret {
+      animation: none;
+    }
+  }
+
+  /* Printing tickets: only the passes and receipt, nothing else on the page. */
+  @media print {
+    body:has(.gd-print-area) * {
+      visibility: hidden;
+    }
+    .gd-print-area,
+    .gd-print-area * {
+      visibility: visible;
+    }
+    .gd-print-area {
+      position: absolute;
+      inset: 0 0 auto;
+    }
+    .gd-dialog {
+      max-height: none;
+      overflow: visible;
+      box-shadow: none;
+    }
+    .ticket-pass {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+  }
+
   @keyframes gd-sheet-in {
     from { transform: translateY(100%); }
   }
