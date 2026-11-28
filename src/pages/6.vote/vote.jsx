@@ -1,6 +1,8 @@
 /* Voting hub: the featured campaign with its countdown and current leaders, how voting works,
    then open campaigns, coming soon and past results. Counts are public and refresh live. */
-import { ArrowRight, Crown, KeyRound, ListChecks, Share2, Vote, Zap } from "lucide-react";
+import { ArrowRight, Crown, ListChecks, Share2, UserCheck, Vote, Zap } from "lucide-react";
+import { motion } from "motion/react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/Reveal";
@@ -19,7 +21,7 @@ import { formatCount, formatDate, formatMoney, pollPhase } from "@/utils/format"
 
 const STEPS = [
   { icon: ListChecks, title: "Pick a nominee", text: "Open a campaign, choose a category and tap Vote on the person or business you back." },
-  { icon: KeyRound, title: "Confirm with a code", text: "Enter your phone number or email. We send a six digit code so every voter counts once." },
+  { icon: UserCheck, title: "Sign in once", text: "Continue with Google or Apple. It takes a tap, and it makes sure every voter counts once." },
   { icon: Vote, title: "Your vote counts", text: "One free vote per category every day. Totals update live for everyone to see." },
   { icon: Share2, title: "Share their link", text: "Every nominee has their own link. Send it on WhatsApp so friends can vote too." },
 ];
@@ -34,7 +36,7 @@ export default function VotePage() {
   const featured = open.find((p) => p.featured) ?? open[0];
   const otherOpen = open.filter((p) => p !== featured);
   const upcoming = all.filter((p) => pollPhase(p) === "upcoming");
-  const results = all.filter((p) => pollPhase(p) === "closed" && p.resultsPublished);
+  const finished = all.filter((p) => pollPhase(p) === "closed");
 
   usePageMeta({
     title: featured ? `Vote: ${featured.title}` : copy.title,
@@ -69,7 +71,7 @@ export default function VotePage() {
 
       <section id="how-voting-works" aria-labelledby="how-title" className="scroll-mt-24 border-y border-border bg-gd-stone-100 py-16 sm:py-20 dark:bg-gd-navy-900">
         <div className="container-gd">
-          <SectionHeading id="how-title" eyebrow="How voting works" title="Free to vote. Counted once. Shown live." text="Anyone with a phone number or email can vote. Paid votes are optional and count exactly the same as free ones." />
+          <SectionHeading id="how-title" eyebrow="How voting works" title="Free to vote. Counted once. Shown live." text="Anyone with a Google or Apple account can vote. Paid votes are optional, paid through PesaPal, and count exactly the same as free ones." />
           <Stagger as="ol" className="mt-10 grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((s, i) => (
               <StaggerItem as="li" key={s.title} className="flex flex-col gap-3 border-t border-border-strong pt-5">
@@ -90,7 +92,7 @@ export default function VotePage() {
                   <div>
                     <h3 className="text-h4">Boost votes</h3>
                     <p className="mt-1 text-muted">
-                      Add as many votes as you like for {formatMoney(featured.boost.pricePerVote, featured.boost.currency)} each, by mobile money or card.
+                      Add as many votes as you like for {formatMoney(featured.boost.pricePerVote, featured.boost.currency)} each, by MTN MoMo, Airtel Money or card through PesaPal.
                     </p>
                   </div>
                 </div>
@@ -118,7 +120,7 @@ export default function VotePage() {
         </div>
       </section>
 
-      <CampaignList id="more" title={featured ? "More campaigns" : "Campaigns"} items={[...otherOpen, ...upcoming, ...results]} byPoll={byPoll} />
+      <CampaignTabs title={featured ? "More campaigns" : "Campaigns"} groups={{ live: otherOpen, upcoming, finished }} byPoll={byPoll} />
     </>
   );
 }
@@ -204,21 +206,70 @@ function Featured({ poll, nominees, loading }) {
   );
 }
 
-function CampaignList({ id, title, items, byPoll }) {
-  if (!items.length) return null;
+const TABS = [
+  { id: "live", label: "Live now" },
+  { id: "upcoming", label: "Upcoming" },
+  { id: "finished", label: "Finished" },
+];
+const EMPTY = { live: "No other campaigns are open right now.", upcoming: "Nothing scheduled yet. Check back soon.", finished: "No finished campaigns yet." };
+
+/** Live, upcoming and finished campaigns, one tab at a time. */
+function CampaignTabs({ title, groups, byPoll }) {
+  const first = TABS.find((t) => groups[t.id].length)?.id ?? "live";
+  const [tab, setTab] = useState(first);
+  const items = groups[tab];
+  const onKey = (e) => {
+    const i = TABS.findIndex((t) => t.id === tab);
+    const next = e.key === "ArrowRight" ? (i + 1) % TABS.length : e.key === "ArrowLeft" ? (i - 1 + TABS.length) % TABS.length : -1;
+    if (next < 0) return;
+    e.preventDefault();
+    setTab(TABS[next].id);
+    document.getElementById(`tab-${TABS[next].id}`)?.focus();
+  };
+
   return (
-    <section aria-labelledby={`${id}-title`} className="py-14 sm:py-16">
+    <section aria-labelledby="campaigns-title" className="py-14 sm:py-16">
       <div className="container-gd">
-        <h2 id={`${id}-title`} className="text-h2">
-          {title}
-        </h2>
-        <Stagger as="ul" className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {items.map((p) => (
-            <StaggerItem as="li" key={p.id}>
-              <CampaignCard poll={p} nominees={byPoll(p.id)} />
-            </StaggerItem>
-          ))}
-        </Stagger>
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <h2 id="campaigns-title" className="text-h2">
+            {title}
+          </h2>
+          <div role="tablist" aria-label="Campaigns by status" onKeyDown={onKey} className="inline-flex self-start rounded-full bg-surface-muted p-1 ring-1 ring-inset ring-border">
+            {TABS.map((t) => {
+              const on = t.id === tab;
+              return (
+                <button
+                  key={t.id}
+                  id={`tab-${t.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  aria-controls="campaigns-panel"
+                  tabIndex={on ? 0 : -1}
+                  onClick={() => setTab(t.id)}
+                  className="relative inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-small font-semibold text-muted transition-colors aria-selected:text-gd-navy-900"
+                >
+                  {on && <motion.span layoutId="campaign-tab-pill" className="absolute inset-0 rounded-full bg-primary" transition={{ type: "spring", bounce: 0.18, duration: 0.45 }} />}
+                  <span className="relative">{t.label}</span>
+                  <span className="relative rounded-md bg-surface/70 px-1.5 font-mono text-label tabular-nums">{groups[t.id].length}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div id="campaigns-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="mt-8">
+          {items.length ? (
+            <Stagger key={tab} as="ul" className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {items.map((p) => (
+                <StaggerItem as="li" key={p.id}>
+                  <CampaignCard poll={p} nominees={byPoll(p.id)} />
+                </StaggerItem>
+              ))}
+            </Stagger>
+          ) : (
+            <p className="rounded-2xl border border-dashed border-border-strong p-6 text-muted">{EMPTY[tab]}</p>
+          )}
+        </div>
       </div>
     </section>
   );

@@ -1,6 +1,7 @@
 /* One nominee at /vote/:campaign/:nominee: the link nominees share. Profile, live total, rank,
    Vote, Boost and VIP, and the rest of the category. */
 import { ArrowLeft, Crown, MapPin, Trophy, Vote, Zap } from "lucide-react";
+import { AnimatePresence } from "motion/react";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -8,7 +9,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import ShareBar from "@/components/site/ShareBar";
 import NomineeAvatar from "@/components/vote/NomineeAvatar";
 import Leaderboard from "@/components/vote/Leaderboard";
-import VoteDialog from "@/components/vote/VoteDialog";
+import VoteWindow from "@/components/vote/window/VoteWindow";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
@@ -107,16 +108,16 @@ export default function NomineePage() {
 
               {phase === "open" && (
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                  <Button size="lg" icon={Vote} onClick={() => setDialog({ mode: "vote" })}>
+                  <Button size="lg" icon={Vote} onClick={() => setDialog({ nomineeId: nominee.id, step: "choose" })}>
                     Vote for {first}
                   </Button>
                   {poll.boost?.enabled && (
-                    <Button size="lg" variant="outline" icon={Zap} onClick={() => setDialog({ mode: "boost" })}>
+                    <Button size="lg" variant="outline" icon={Zap} onClick={() => setDialog({ nomineeId: nominee.id, step: "buy" })}>
                       Boost votes
                     </Button>
                   )}
                   {poll.vip?.enabled && (
-                    <Button size="lg" variant="secondary" icon={Crown} onClick={() => setDialog({ mode: "vip" })}>
+                    <Button size="lg" variant="secondary" icon={Crown} onClick={() => setDialog({ nomineeId: nominee.id, step: "vip" })}>
                       VIP voter
                     </Button>
                   )}
@@ -147,12 +148,16 @@ export default function NomineePage() {
             canVote={phase === "open"}
             hrefFor={(n) => `/vote/${poll.slug}/${n.slug}`}
             isWinner={(n) => phase === "closed" && poll.resultsPublished && n.winner}
-            onVote={(n) => setDialog({ mode: "vote", nominee: n })}
+            onVote={(n) => setDialog({ nomineeId: n.id, step: "choose" })}
           />
         </section>
       )}
 
-      <VoteDialog open={Boolean(dialog)} onClose={() => setDialog(null)} poll={poll} nominees={nominees} nominee={dialog?.nominee ?? nominee} mode={dialog?.mode} />
+      <AnimatePresence>
+        {dialog && (
+          <VoteWindow key="vote-window" poll={poll} nominees={nominees} nomineeId={dialog.nomineeId} initialStep={dialog.step} showCounts={showCounts} onClose={() => setDialog(null)} />
+        )}
+      </AnimatePresence>
     </>
   );
 }
