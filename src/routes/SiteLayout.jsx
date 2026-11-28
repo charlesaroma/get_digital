@@ -16,7 +16,8 @@ export default function SiteLayout() {
         Skip to main content
       </a>
       <ScrollManager />
-      <SiteHeader items={main} cta={cta} />
+      {/* Links marked inHeader: false (Partners, already on the home page) stay in the footer only. */}
+      <SiteHeader items={main.filter((item) => item.inHeader !== false)} cta={cta} />
       <main id="main" tabIndex={-1} className="outline-none">
         <PageTransition />
       </main>

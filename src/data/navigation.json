@@ -16,7 +16,8 @@
       "title": "Partners",
       "target": {
         "page": "/partners"
-      }
+      },
+      "inHeader": false
     },
     {
       "title": "Press",
