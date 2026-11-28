@@ -5,9 +5,9 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 import { absoluteUrl } from "@/utils/format";
+import { cardForPath } from "./cards";
 
 const BRAND = "GetDigital256";
-const DEFAULT_IMAGE = "/og-image.png";
 const DEFAULT_ALT = "GetDigital256: Technology Made Simple.";
 
 function setMeta(selector, attr, key, value) {
@@ -31,7 +31,7 @@ export default function usePageMeta({ title, description, image, imageAlt, type 
   useEffect(() => {
     const fullTitle = title ? `${title} | ${BRAND}` : `${BRAND} | Technology Made Simple`;
     const url = absoluteUrl(pathname === "/" ? "/" : pathname.replace(/\/$/, ""));
-    const img = absoluteUrl(image || DEFAULT_IMAGE);
+    const img = absoluteUrl(image || cardForPath(pathname));
     document.title = fullTitle;
     setMeta('meta[property="og:title"]', "property", "og:title", fullTitle);
     setMeta('meta[name="twitter:title"]', "name", "twitter:title", fullTitle);
@@ -40,7 +40,7 @@ export default function usePageMeta({ title, description, image, imageAlt, type 
     setMeta('meta[property="og:type"]', "property", "og:type", type);
     setMeta('meta[property="og:image"]', "property", "og:image", img);
     setMeta('meta[name="twitter:image"]', "name", "twitter:image", img);
-    setMeta('meta[property="og:image:alt"]', "property", "og:image:alt", imageAlt || (image ? title : DEFAULT_ALT));
+    setMeta('meta[property="og:image:alt"]', "property", "og:image:alt", imageAlt || (title ? `${title}, ${BRAND}` : DEFAULT_ALT));
     setMeta('meta[property="article:published_time"]', "property", "article:published_time", type === "article" ? publishedTime : null);
     setMeta('meta[property="article:modified_time"]', "property", "article:modified_time", type === "article" ? modifiedTime : null);
     if (description) {
