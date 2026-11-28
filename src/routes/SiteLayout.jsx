@@ -1,11 +1,8 @@
-/* Site Shell: skip link, header, page, footer. */
-import { Suspense } from "react";
-import { Outlet } from "react-router-dom";
-
+/* Site Shell: skip link, header, page (with the page transition), footer. */
 import ScrollManager from "@/components/layout/ScrollManager";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
-import LogoLoader from "@/components/motion/LogoLoader";
+import PageTransition from "@/components/motion/PageTransition";
 import { useNavigation } from "@/store/tanstackStore/queries/site";
 
 export default function SiteLayout() {
@@ -21,9 +18,7 @@ export default function SiteLayout() {
       <ScrollManager />
       <SiteHeader items={main} cta={cta} />
       <main id="main" tabIndex={-1} className="outline-none">
-        <Suspense fallback={<LogoLoader />}>
-          <Outlet />
-        </Suspense>
+        <PageTransition />
       </main>
       <SiteFooter items={main} cta={cta} />
     </>
