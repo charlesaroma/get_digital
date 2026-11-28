@@ -39,7 +39,6 @@ export default function VotePage() {
   usePageMeta({
     title: featured ? `Vote: ${featured.title}` : copy.title,
     description: featured?.summary ?? copy.text,
-    image: featured?.image ?? undefined,
   });
 
   if (polls.isPending) {
