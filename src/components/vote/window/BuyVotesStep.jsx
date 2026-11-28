@@ -11,7 +11,8 @@ import { useCharges } from "@/store/tanstackStore/queries/site";
 import { FEE_NOTE, ugx } from "@/utils/charges";
 import { cn } from "@/utils/cn";
 import { formatCount } from "@/utils/format";
-import { ErrorLine, MiniHeader, STEP_BODY, StepLabel, Stepper } from "./parts";
+import { ErrorLine, MiniHeader, StepLabel, Stepper } from "./parts";
+import { STEP_BODY } from "./stepLayout";
 
 export default function BuyVotesStep({ titleId, poll, nominee, buying, error, onBuy, onBack }) {
   const { pricePerVote: price = 500, min = 1, max = 10000, quick = [10, 50, 100, 500] } = poll.boost;

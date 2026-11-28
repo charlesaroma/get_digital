@@ -6,7 +6,8 @@ import Button from "@/components/ui/Button";
 import { AppleLogo, GoogleLogo } from "@/components/ui/ProviderLogos";
 import { ugx } from "@/utils/charges";
 import { formatCount } from "@/utils/format";
-import { ErrorLine, nextVoteLabel, PhotoHeader } from "./parts";
+import { ErrorLine, PhotoHeader } from "./parts";
+import { nextVoteLabel } from "./stepLayout";
 
 /** A VIP voter's pass: whose daily votes, how far along, and a switch to this nominee. */
 function VipPassPanel({ nominee, pass, switching, onSwitch }) {

@@ -60,12 +60,16 @@ export default function CampaignPage() {
       { replace: true },
     );
 
-  // A shared nominee link: open their window once, then tidy the address.
+  // A shared nominee link: open their window once (decided while rendering), then tidy the address.
   const deepLink = params.get("nominee");
-  useEffect(() => {
-    if (!deepLink || !nominees.length || phase !== "open") return;
+  const [handledLink, setHandledLink] = useState(null);
+  if (deepLink && deepLink !== handledLink && nominees.length && phase === "open") {
+    setHandledLink(deepLink);
     const n = nominees.find((x) => x.slug === deepLink);
     if (n) setWin({ nomineeId: n.id, step: "choose" });
+  }
+  useEffect(() => {
+    if (!deepLink || deepLink !== handledLink) return;
     setParams(
       (p) => {
         p.delete("nominee");
@@ -73,7 +77,7 @@ export default function CampaignPage() {
       },
       { replace: true },
     );
-  }, [deepLink, nominees, phase, setParams]);
+  }, [deepLink, handledLink, setParams]);
 
   usePageMeta({
     title: poll ? poll.title : "Vote",

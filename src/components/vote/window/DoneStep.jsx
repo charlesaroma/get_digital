@@ -6,7 +6,7 @@ import Button from "@/components/ui/Button";
 import NomineeAvatar from "@/components/vote/NomineeAvatar";
 import { cn } from "@/utils/cn";
 import { formatCount } from "@/utils/format";
-import { nextVoteLabel } from "./parts";
+import { nextVoteLabel } from "./stepLayout";
 
 export default function DoneStep({ titleId, poll, nominee, done, showCounts, freeVoteOpensAt, canBoost, onBuyMore, onClose }) {
   const isVip = done.kind === "vip";

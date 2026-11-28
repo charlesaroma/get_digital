@@ -36,6 +36,7 @@ export function MemberAuthProvider({ children }) {
   return <MemberAuthContext value={value}>{children}</MemberAuthContext>;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useMemberAuth() {
   const ctx = use(MemberAuthContext);
   if (!ctx) throw new Error("useMemberAuth must be used inside MemberAuthProvider");

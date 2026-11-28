@@ -11,7 +11,8 @@ import NomineeAvatar from "@/components/vote/NomineeAvatar";
 import { useCharges } from "@/store/tanstackStore/queries/site";
 import { FEE_NOTE, ugx } from "@/utils/charges";
 import { cn } from "@/utils/cn";
-import { ErrorLine, MiniHeader, STEP_BODY, StepLabel } from "./parts";
+import { ErrorLine, MiniHeader, StepLabel } from "./parts";
+import { STEP_BODY } from "./stepLayout";
 
 function PackagePicker({ packages, chosenId, onChoose, disabled }) {
   return (
