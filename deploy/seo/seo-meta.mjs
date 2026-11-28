@@ -49,6 +49,8 @@ export function render(template, pathname, meta) {
   html = setTag(html, "name", "twitter:title", title);
   html = setTag(html, "name", "twitter:description", m.description);
   html = setTag(html, "name", "twitter:image", abs(m.image));
+  // The width and height in index.html belong to our 1200 x 630 cards only. A photo from the database can be any size.
+  if (!(m.image === DEFAULT.image || m.image.startsWith("/og/"))) html = html.replace(/\s*<meta property="og:image:(width|height)" content="[^"]*"\s*\/?>/g, "");
   if (m.publishedTime) html = setTag(html, "property", "article:published_time", m.publishedTime);
   if (m.modifiedTime) html = setTag(html, "property", "article:modified_time", m.modifiedTime);
   html = html.replace(/<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${esc(url)}" />`);
