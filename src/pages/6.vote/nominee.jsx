@@ -32,7 +32,6 @@ export default function NomineePage() {
   usePageMeta({
     title: nominee ? `Vote for ${nominee.name}` : "Vote",
     description: nominee && category ? `${nominee.name} is nominated for ${category.name} in ${poll.title}. ${nominee.headline}. Voting is free.` : poll?.summary,
-    image: nominee?.image ?? poll?.image ?? undefined,
   });
 
   if (isPending || (poll && loadingNominees)) {
