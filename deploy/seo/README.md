@@ -18,6 +18,20 @@ page before sending it. Nothing changes for visitors.
 | `/tickets/:event` | Event title | Summary | Event photo |
 | Anything else | Site title | Site description | `/og-image.png` |
 
+## Built in previews (works on any host, no server code)
+
+`npm run build` now ends with `scripts/prerender-meta.mjs`, which writes a page file for every guide,
+press release, campaign, nominee, event and legal page (57 today) with its own title, summary and share
+card already in the tags. Netlify, Cloudflare Pages and Nginx (`try_files $uri $uri/index.html /index.html`,
+already set in `gd256.org.nginx.conf`) serve those files first, so WhatsApp, Facebook, X, LinkedIn and
+Telegram show the right preview with no Express change. Anything published later through the API is still
+covered by `seo-meta.mjs` below.
+
+Share cards (1200 x 630, `public/og/`): the five main pages and the four guides were already there. Run
+`python3 scripts/og-cards/gen.py` (needs `pip install playwright pillow`) after adding a campaign, nominee,
+event or press release to make its card, then rebuild. A "Vote for ..." card is made for every nominee.
+Which card a page uses is decided in one place, `src/seo/cards.js`.
+
 ## Set up
 
 1. Build the site: `npm run build`, which writes `dist/`.
