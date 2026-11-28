@@ -8,8 +8,12 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { render } from "../deploy/seo/seo-meta.mjs";
 import { cardForPath } from "../src/seo/cards.js";
+
+// Preview links must point at the site they are served from. SITE_URL wins; Netlify sets URL to the
+// site's main address (gd256.netlify.app now, gd256.org once that domain is attached).
+process.env.SITE_URL ||= process.env.URL || "https://gd256.org";
+const { render } = await import("../deploy/seo/seo-meta.mjs");
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = process.env.GD_DIST ? path.resolve(process.env.GD_DIST) : path.join(root, "dist");
@@ -36,16 +40,22 @@ for (const poll of polls) {
 }
 for (const e of events) add(`/tickets/${e.slug}`, { title: e.title, description: e.summary });
 
+// The home page is index.html itself, so it also becomes the fallback for unknown addresses.
+add("/", {});
+
 let written = 0;
 for (const { route, meta } of routes) {
   const card = cardForPath(route);
   const image = existsSync(path.join(dist, card)) ? card : meta.fallbackImage && existsSync(path.join(dist, meta.fallbackImage)) ? meta.fallbackImage : undefined;
   if (!image) console.warn(`No share card for ${route}: using the site card`);
   const { fallbackImage, ...rest } = meta;
-  const html = render(template, route, { ...rest, image, imageAlt: rest.imageAlt ?? `${meta.title}, GetDigital256` });
-  const file = path.join(dist, route, "index.html");
+  const extra = {};
+  if (image) extra.image = image;
+  if (meta.title && !rest.imageAlt) extra.imageAlt = `${meta.title}, GetDigital256`;
+  const html = render(template, route, { ...rest, ...extra });
+  const file = path.join(dist, route === "/" ? "" : route, "index.html");
   mkdirSync(path.dirname(file), { recursive: true });
   writeFileSync(file, html);
   written += 1;
 }
-console.log(`Link previews: wrote ${written} pages into dist/`);
+console.log(`Link previews: wrote ${written} pages into dist/ for ${process.env.SITE_URL}`);
