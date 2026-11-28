@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "vite",
     "dev:dummy": "vite --mode dummy",
-    "build": "vite build",
-    "build:dummy": "vite build --mode dummy",
+    "build": "vite build && node scripts/prerender-meta.mjs",
+    "build:dummy": "vite build --mode dummy && node scripts/prerender-meta.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"
