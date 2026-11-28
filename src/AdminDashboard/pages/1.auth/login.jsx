@@ -10,7 +10,7 @@ import { useStaffSignIn } from "@/store/tanstackStore/queries/admin";
 
 const input =
   "h-12 w-full rounded-md border border-border-strong bg-surface px-4 text-body text-foreground focus:border-foreground focus:outline-none focus-visible:ring-4 focus-visible:ring-gd-yellow-500/35";
-const DEMO = import.meta.env.MODE === "dummy";
+const DEMO = import.meta.env.MODE === "dummy" || (import.meta.env.DEV && import.meta.env.VITE_USE_API !== "true");
 
 export default function AdminLoginPage() {
   const { admin, signIn } = useAdminAuth();
@@ -70,7 +70,7 @@ export default function AdminLoginPage() {
         </form>
         {DEMO && (
           <div className="mt-5 rounded-2xl bg-info-soft p-5 text-small text-info">
-            <p className="font-bold">Demo accounts (dummy mode only)</p>
+            <p className="font-bold">Demo accounts (this computer only)</p>
             <p className="mt-2 font-mono">admin@gd256.org / GetDigital@2026</p>
             <p className="font-mono">editor@gd256.org / Editor@2026</p>
           </div>

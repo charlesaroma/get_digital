@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "dev:dummy": "vite --mode dummy",
+    "dev:api": "VITE_USE_API=true vite",
     "build": "vite build && node scripts/prerender-meta.mjs",
     "build:dummy": "vite build --mode dummy && node scripts/prerender-meta.mjs",
     "lint": "eslint .",

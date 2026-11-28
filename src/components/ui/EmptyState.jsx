@@ -6,7 +6,7 @@ export default function EmptyState({ icon: Icon, title, text, action, tone = "ne
     <div
       role={tone === "error" ? "alert" : undefined}
       className={cn(
-        "flex flex-col items-start gap-4 rounded-2xl border border-dashed border-border-strong bg-surface p-6 sm:flex-row sm:items-center sm:p-8",
+        "flex w-full min-w-0 flex-col items-start gap-4 rounded-2xl border border-dashed border-border-strong bg-surface p-6 sm:flex-row sm:items-center sm:p-8",
         className,
       )}
     >

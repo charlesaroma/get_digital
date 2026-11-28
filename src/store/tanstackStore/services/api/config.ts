@@ -1,6 +1,9 @@
 /* Api Config */
-// `npm run dev:dummy` runs Vite in mode "dummy": services answer from src/data.
-export const useMockApi = import.meta.env.MODE === "dummy";
+// Until the backend exists the site answers from the sample data in src/data. Set VITE_USE_API=true
+// (npm run dev:api) to call the real /api instead.
+export const useMockApi = import.meta.env.MODE === "dummy" || import.meta.env.VITE_USE_API !== "true";
+// Staff sign in from src/data/staff.json only on a developer's machine, never in a published build.
+export const demoStaffSignIn = useMockApi && (import.meta.env.DEV || import.meta.env.MODE === "dummy");
 
 const read = (key: string, fallback: string) => {
   const v: unknown = import.meta.env?.[key];

@@ -48,6 +48,7 @@ export default function PartnerGrid({ className }) {
       <EmptyState
         tone="error"
         icon={Handshake}
+        className={className}
         title="We could not load our partners"
         text="Check your internet connection and try again."
         action={
@@ -63,6 +64,7 @@ export default function PartnerGrid({ className }) {
     return (
       <EmptyState
         icon={Handshake}
+        className={className}
         title="Partners coming soon"
         text="We are updating this list. Contact us if you would like to work with GetDigital."
       />
