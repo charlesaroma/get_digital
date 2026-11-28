@@ -29,8 +29,6 @@ export default function CampaignPage() {
   usePageMeta({
     title: poll ? poll.title : "Vote",
     description: poll?.summary,
-    image: poll?.image ?? undefined,
-    imageAlt: poll?.imageAlt,
     jsonLd: poll && { "@context": "https://schema.org", "@type": "Event", name: poll.title, description: poll.summary, startDate: poll.opensAt, endDate: poll.closesAt, eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode", organizer: { "@type": "NGO", name: "GetDigital256", url: "https://gd256.org" } },
   });
 
