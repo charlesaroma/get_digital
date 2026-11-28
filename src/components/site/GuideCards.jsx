@@ -5,32 +5,40 @@ import { Link } from "react-router-dom";
 import Badge from "@/components/ui/Badge";
 import Skeleton from "@/components/ui/Skeleton";
 import { cn } from "@/utils/cn";
-import { coverOf, formatDate } from "@/utils/format";
+import { coverOf, formatDate, readMinutesOf } from "@/utils/format";
 import PhotoFrame from "./PhotoFrame";
 
 function Meta({ post, className }) {
   return (
     <p className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-muted", className)}>
       <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
-      {post.readMinutes ? (
+      {post.readMinutes || post.body?.length ? (
         <span className="flex items-center gap-1.5">
           <Clock aria-hidden="true" size={14} strokeWidth={1.75} />
-          {post.readMinutes} min read
+          {post.readMinutes ?? readMinutesOf(post.body)} min read
         </span>
       ) : null}
     </p>
   );
 }
 
-export function LeadGuide({ post, category }) {
+/** The lead story. `wide`: photo beside the text from 1024px (the blogs page). */
+export function LeadGuide({ post, category, wide = false }) {
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-surface-muted">
-      <div className="overflow-hidden">
-        <PhotoFrame src={coverOf(post)} alt="" caption={`Cover photo for: ${post.title}`} ratio="16 / 10" className="rounded-none ring-0 transition-transform duration-500 ease-brand group-hover:scale-[1.02]" />
+    <article className={cn("group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-surface-muted", wide && "lg:flex-row")}>
+      <div className={cn("overflow-hidden", wide && "lg:w-[58%] lg:shrink-0")}>
+        <PhotoFrame
+          src={coverOf(post)}
+          alt=""
+          caption={`Cover photo for: ${post.title}`}
+          ratio="16 / 10"
+          className={cn("rounded-none ring-0 transition-transform duration-500 ease-brand group-hover:scale-[1.02]", wide && "lg:h-full lg:[aspect-ratio:auto]!")}
+        />
       </div>
-      <div className="flex flex-1 flex-col p-6 sm:p-8">
+      <div className={cn("flex flex-1 flex-col p-6 sm:p-8", wide && "lg:p-10")}>
+        {wide && <p className="mb-3 font-mono text-label uppercase text-subtle">Latest guide</p>}
         {category && <Badge tone="primary" className="self-start">{category}</Badge>}
-        <h3 className="mt-4 text-h3">
+        <h3 className={cn("mt-4", wide ? "text-h2" : "text-h3")}>
           <Link to={`/blogs/${post.slug}`} className="after:absolute after:inset-0 after:content-['']">
             {post.title}
           </Link>
@@ -59,19 +67,53 @@ export function CompactGuide({ post, category }) {
   );
 }
 
-export function GridGuide({ post, category }) {
+/**
+ * A guide in the blogs grid. `columns` is how many share the row: one is a wide row with the photo
+ * beside the text, four is a denser card.
+ */
+export function GridGuide({ post, category, columns = 3 }) {
+  const row = columns === 1;
+  const dense = columns >= 4;
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-card transition-[transform,box-shadow] duration-300 ease-brand hover:-translate-y-1 hover:shadow-lift">
-      <PhotoFrame src={coverOf(post)} alt="" caption={`Cover photo for: ${post.title}`} ratio="16 / 10" className="rounded-none ring-0" />
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
-        {category && <Badge tone="primary" className="self-start">{category}</Badge>}
-        <h3 className="mt-3 font-sans text-h4 font-bold">
+    <article
+      className={cn(
+        "group relative flex h-full overflow-hidden rounded-2xl bg-surface ring-1 ring-inset ring-border transition-[transform,box-shadow] duration-300 ease-brand hover:-translate-y-1 hover:shadow-lift hover:ring-gd-yellow-500/60",
+        row ? "flex-col sm:flex-row" : "flex-col",
+      )}
+    >
+      <div className={cn("relative overflow-hidden", row && "sm:w-2/5 sm:shrink-0")}>
+        <PhotoFrame
+          src={coverOf(post)}
+          alt=""
+          caption={`Cover photo for: ${post.title}`}
+          ratio={row ? "16 / 10" : dense ? "4 / 3" : "16 / 10"}
+          className={cn("rounded-none ring-0 transition-transform duration-500 ease-brand group-hover:scale-[1.03]", row && "sm:h-full sm:[aspect-ratio:auto]!")}
+        />
+        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-primary transition-transform duration-500 ease-brand group-hover:scale-x-100" />
+      </div>
+      <div className={cn("flex flex-1 flex-col", dense ? "p-4" : row ? "p-6 sm:p-8" : "p-5 sm:p-6")}>
+        {category && (
+          <p className="flex items-center gap-2 font-mono text-label uppercase text-gd-yellow-800 dark:text-gd-yellow-400">
+            <span aria-hidden="true" className="gd-hex size-2.5 bg-primary" />
+            {category}
+          </p>
+        )}
+        <h3 className={cn("mt-3 font-sans font-bold leading-snug text-foreground", dense ? "text-body" : row ? "text-h3" : "text-h4")}>
           <Link to={`/blogs/${post.slug}`} className="after:absolute after:inset-0 after:content-['']">
             {post.title}
           </Link>
         </h3>
-        <p className="mt-2 line-clamp-3 text-muted">{post.excerpt}</p>
-        <Meta post={post} className="mt-auto pt-5" />
+        {!dense && <p className={cn("mt-2 text-muted", row ? "line-clamp-4 max-w-[60ch]" : "line-clamp-3")}>{post.excerpt}</p>}
+        {row && post.tags?.length > 0 && (
+          <ul className="mt-4 flex flex-wrap gap-1.5">
+            {post.tags.map((t) => (
+              <li key={t} className="rounded-md bg-surface-muted px-2 py-0.5 text-label text-muted ring-1 ring-inset ring-border">
+                {t}
+              </li>
+            ))}
+          </ul>
+        )}
+        <Meta post={post} className={dense ? "mt-auto pt-3" : "mt-auto pt-5"} />
       </div>
     </article>
   );
